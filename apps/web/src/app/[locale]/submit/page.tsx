@@ -66,6 +66,7 @@ export default async function SubmitPage({
   return (
     <main className="min-h-screen bg-gray-50">
       <SubmitGymForm
+        key={initialGym ? `edit:${initialGym.id}` : "new"}
         gymId={searchParams.gymId}
         initialGym={initialGym}
         initialEquipmentPresence={initialEquipmentPresence}

@@ -114,13 +114,21 @@ export function SiteHeader() {
         </Link>
 
         <div className="flex min-w-0 flex-wrap items-center gap-1 sm:gap-2">
-          <Link
-            href="/submit"
-            className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-gray-900 px-2 text-sm font-medium text-white transition-colors hover:bg-gray-700 sm:px-4"
-          >
-            <span className="sm:hidden">{t("addGym")}</span>
-            <span className="hidden sm:inline">{t("submitNewGym")}</span>
-          </Link>
+          <div className="flex min-w-0 flex-wrap gap-1 sm:gap-2">
+            <Link
+              href="/submit"
+              className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-gray-900 px-2 text-sm font-medium text-white transition-colors hover:bg-gray-700 sm:px-4"
+            >
+              <span className="sm:hidden">{t("addGym")}</span>
+              <span className="hidden sm:inline">{t("submitNewGym")}</span>
+            </Link>
+            <Link
+              href="/contributors"
+              className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg border border-gray-300 px-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 sm:px-4"
+            >
+              {t("contributors")}
+            </Link>
+          </div>
 
           <Link
             href={localeSwitchHref}

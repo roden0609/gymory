@@ -41,7 +41,9 @@ export function EquipmentTypeSummary({ items, locale, availableLabel, absentLabe
 }
 
 export function EquipmentTypeInventory({ items, locale, availableLabel, absentLabel, detailsLabel, quantityLabel, showAvailability, children }: Props) {
-  const detailedItems = items.filter(({ machines }) => machines.length > 0);
+  const detailedItems = items
+    .map(({ type, machines }) => ({ type, machines: machines.filter(({ quantity }) => quantity !== 0) }))
+    .filter(({ machines }) => machines.length > 0);
 
   return (
     <div className="min-w-0">

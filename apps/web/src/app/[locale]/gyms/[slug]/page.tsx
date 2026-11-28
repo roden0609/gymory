@@ -534,11 +534,6 @@ export default async function GymDetailPage({ params, searchParams }: Props) {
                   )}
                 </div>
               )}
-              {gymBrand && (
-                <Link href={`/gym-brands/${gymBrand.slug}`} className="mt-2 inline-block max-w-full break-words text-sm text-gray-600 underline underline-offset-4">
-                  {locale === "zh-HK" ? gymBrand.name_zh : gymBrand.name_en}
-                </Link>
-              )}
               {gym.is_verified && verifiedDate && (
                 <p className="mt-2 text-sm text-gray-400">
                   {t("verifiedAt", { date: verifiedDate })}
@@ -581,6 +576,7 @@ async function GymDetailBody({ gym, locale, flash }: {
   ]);
   const equipmentGroups = groupGymEquipmentTypes(gym.equipment_inventory, machineInventory);
   const hyroxEquipment = getHyroxEquipmentTypes(equipmentGroups);
+  const visibleHyroxEquipment = hyroxEquipment.filter(({ quantity }) => quantity !== 0);
 
   const t = await getTranslations("gym");
   const common = await getTranslations("common");
@@ -599,7 +595,8 @@ async function GymDetailBody({ gym, locale, flash }: {
   const freeWeightRangeGrid = hasFreeWeightRanges ? <ValueGrid items={freeWeightRanges} /> : null;
   const visibleEquipmentGroups = equipmentGroups.map(({ category, items }) => ({
     category,
-    items: category.code === "free_weight" ? items.filter(({ quantity }) => quantity !== 0) : items,
+    items: items.filter(({ quantity }) => quantity !== 0),
+    hasReportedItems: items.length > 0,
   }));
 
   const amenities = [
@@ -633,7 +630,7 @@ async function GymDetailBody({ gym, locale, flash }: {
     gym.has_ice_bath,
   ]);
   const hasAnyTrainingEquipmentData =
-    visibleEquipmentGroups.some(({ items }) => items.length > 0) || hyroxEquipment.length > 0 || hasFreeWeightRanges || brands.length > 0;
+    visibleEquipmentGroups.some(({ items }) => items.length > 0) || visibleHyroxEquipment.length > 0 || hasFreeWeightRanges || brands.length > 0;
 
   return (
       <div className="mx-auto max-w-5xl px-4 py-8">
@@ -654,35 +651,37 @@ async function GymDetailBody({ gym, locale, flash }: {
         )}
         <div className="rounded-lg border border-gray-200 bg-white px-5">
           <EquipmentSections>
-            {visibleEquipmentGroups.map(({ category, items }) => (
+            {visibleEquipmentGroups.map(({ category, items, hasReportedItems }) => (
               <Fragment key={category.code}>
-                <EquipmentSection title={locale === "zh-HK" ? category.nameZh : category.name}
-                  count={items.filter((item) => item.isPresent).length}
-                  collapsible={items.length > 0 || (category.code === "free_weight" && hasFreeWeightRanges)}>
-                  {items.length > 0 ? (
-                    <EquipmentTypeInventory
-                      items={items}
-                      showAvailability={category.code === "cardio"}
-                      locale={locale}
-                      availableLabel={t("available")}
-                      absentLabel={t("equipmentAbsent")}
-                      detailsLabel={t("showEquipmentDetails")}
-                      quantityLabel={(quantity) => t("machineQuantity", { quantity })}
-                    >
-                      {category.code === "free_weight" && freeWeightRangeGrid && (
-                        <div className="mt-4">{freeWeightRangeGrid}</div>
-                      )}
-                    </EquipmentTypeInventory>
-                  ) : category.code === "free_weight" && freeWeightRangeGrid ? freeWeightRangeGrid : (
-                    missingEquipmentCta(SUBMIT_SECTION_HASHES[category.section])
-                  )}
-                </EquipmentSection>
-                {category.code === "cardio" && (
-                  <EquipmentSection title={t("hyrox")} count={hyroxEquipment.filter((item) => item.isPresent).length}
-                    collapsible={hyroxEquipment.length > 0}>
-                    {hyroxEquipment.length > 0 ? (
+                {(!hasReportedItems || items.length > 0 || (category.code === "free_weight" && hasFreeWeightRanges)) && (
+                  <EquipmentSection title={locale === "zh-HK" ? category.nameZh : category.name}
+                    count={items.filter((item) => item.isPresent).length}
+                    collapsible={items.length > 0 || (category.code === "free_weight" && hasFreeWeightRanges)}>
+                    {items.length > 0 ? (
                       <EquipmentTypeInventory
-                        items={hyroxEquipment}
+                        items={items}
+                        showAvailability={category.code === "cardio"}
+                        locale={locale}
+                        availableLabel={t("available")}
+                        absentLabel={t("equipmentAbsent")}
+                        detailsLabel={t("showEquipmentDetails")}
+                        quantityLabel={(quantity) => t("machineQuantity", { quantity })}
+                      >
+                        {category.code === "free_weight" && freeWeightRangeGrid && (
+                          <div className="mt-4">{freeWeightRangeGrid}</div>
+                        )}
+                      </EquipmentTypeInventory>
+                    ) : category.code === "free_weight" && freeWeightRangeGrid ? freeWeightRangeGrid : (
+                      missingEquipmentCta(SUBMIT_SECTION_HASHES[category.section])
+                    )}
+                  </EquipmentSection>
+                )}
+                {category.code === "cardio" && (hyroxEquipment.length === 0 || visibleHyroxEquipment.length > 0) && (
+                  <EquipmentSection title={t("hyrox")} count={visibleHyroxEquipment.filter((item) => item.isPresent).length}
+                    collapsible={visibleHyroxEquipment.length > 0}>
+                    {visibleHyroxEquipment.length > 0 ? (
+                      <EquipmentTypeInventory
+                        items={visibleHyroxEquipment}
                         showAvailability
                         locale={locale}
                         availableLabel={t("available")}
