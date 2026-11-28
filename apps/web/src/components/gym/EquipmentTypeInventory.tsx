@@ -1,5 +1,6 @@
 import { getEquipmentLabel } from "@gymory/shared";
 import Image from "next/image";
+import type { ReactNode } from "react";
 import type { GymEquipmentTypeSummary } from "@/lib/equipment-machine-inventory";
 
 type Props = {
@@ -10,6 +11,7 @@ type Props = {
   detailsLabel: string;
   quantityLabel: (quantity: number) => string;
   showAvailability?: boolean;
+  children?: ReactNode;
 };
 
 function Labels({ labels, locale }: { labels: string[]; locale: string }) {
@@ -38,7 +40,7 @@ export function EquipmentTypeSummary({ items, locale, availableLabel, absentLabe
   );
 }
 
-export function EquipmentTypeInventory({ items, locale, availableLabel, absentLabel, detailsLabel, quantityLabel, showAvailability }: Props) {
+export function EquipmentTypeInventory({ items, locale, availableLabel, absentLabel, detailsLabel, quantityLabel, showAvailability, children }: Props) {
   const detailedItems = items.filter(({ machines }) => machines.length > 0);
 
   return (
@@ -61,6 +63,7 @@ export function EquipmentTypeInventory({ items, locale, availableLabel, absentLa
           </div>
         ))}
       </div>
+      {children}
       {detailedItems.length > 0 && (
         <details className="mt-4 min-w-0" data-category-equipment-details>
           <summary className="cursor-pointer text-sm font-medium text-gray-600 hover:text-gray-900">{detailsLabel}</summary>

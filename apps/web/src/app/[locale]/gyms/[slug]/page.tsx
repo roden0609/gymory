@@ -596,6 +596,11 @@ async function GymDetailBody({ gym, locale, flash }: {
     gym.dumbbell_min_weight_kg, gym.dumbbell_max_weight_kg,
     gym.plate_min_weight_kg, gym.plate_max_weight_kg,
   ]);
+  const freeWeightRangeGrid = hasFreeWeightRanges ? <ValueGrid items={freeWeightRanges} /> : null;
+  const visibleEquipmentGroups = equipmentGroups.map(({ category, items }) => ({
+    category,
+    items: category.code === "free_weight" ? items.filter(({ quantity }) => quantity !== 0) : items,
+  }));
 
   const amenities = [
     [t("washroom"), gym.has_washroom],
@@ -628,7 +633,7 @@ async function GymDetailBody({ gym, locale, flash }: {
     gym.has_ice_bath,
   ]);
   const hasAnyTrainingEquipmentData =
-    equipmentGroups.some(({ items }) => items.length > 0) || hasFreeWeightRanges || brands.length > 0;
+    visibleEquipmentGroups.some(({ items }) => items.length > 0) || hyroxEquipment.length > 0 || hasFreeWeightRanges || brands.length > 0;
 
   return (
       <div className="mx-auto max-w-5xl px-4 py-8">
@@ -649,7 +654,7 @@ async function GymDetailBody({ gym, locale, flash }: {
         )}
         <div className="rounded-lg border border-gray-200 bg-white px-5">
           <EquipmentSections>
-            {equipmentGroups.map(({ category, items }) => (
+            {visibleEquipmentGroups.map(({ category, items }) => (
               <Fragment key={category.code}>
                 <EquipmentSection title={locale === "zh-HK" ? category.nameZh : category.name}
                   count={items.filter((item) => item.isPresent).length}
@@ -663,12 +668,13 @@ async function GymDetailBody({ gym, locale, flash }: {
                       absentLabel={t("equipmentAbsent")}
                       detailsLabel={t("showEquipmentDetails")}
                       quantityLabel={(quantity) => t("machineQuantity", { quantity })}
-                    />
-                  ) : category.code === "free_weight" && hasFreeWeightRanges ? null : (
+                    >
+                      {category.code === "free_weight" && freeWeightRangeGrid && (
+                        <div className="mt-4">{freeWeightRangeGrid}</div>
+                      )}
+                    </EquipmentTypeInventory>
+                  ) : category.code === "free_weight" && freeWeightRangeGrid ? freeWeightRangeGrid : (
                     missingEquipmentCta(SUBMIT_SECTION_HASHES[category.section])
-                  )}
-                  {category.code === "free_weight" && hasFreeWeightRanges && (
-                    <div className="mt-4"><ValueGrid items={freeWeightRanges} /></div>
                   )}
                 </EquipmentSection>
                 {category.code === "cardio" && (
